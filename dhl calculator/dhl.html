@@ -1368,7 +1368,7 @@
                     }
                 }
 
-                if (foundUsd || foundEur) {
+                if (foundUsd && foundEur) {
                     btn.innerHTML = '<svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="3" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg> Успешно!';
                     btn.classList.remove('bg-blue-600', 'hover:bg-blue-700');
                     btn.classList.add('bg-green-600', 'hover:bg-green-700');
@@ -1387,7 +1387,7 @@
                         btn.classList.add('bg-blue-600', 'hover:bg-blue-700');
                     }, 3000);
                 } else {
-                    throw new Error('Валюты USD/EUR не найдены в файле НБКР');
+                    throw new Error('Не удалось получить одновременно курсы USD и EUR из файла НБКР');
                 }
 
             } catch (error) {
@@ -2676,10 +2676,18 @@
         }
 
         function saveSettings() {
+            const eurToKgs = parseFloat(settingEur.value);
+            const usdToKgs = parseFloat(settingUsd.value);
+
+            if (!(eurToKgs > 0) || !(usdToKgs > 0)) {
+                alert('Курсы EUR и USD должны быть больше 0.');
+                return;
+            }
+
             state.settings.fuelSurcharge = parseFloat(settingFuel.value) || 0;
             state.settings.nsp = parseFloat(settingNsp.value) || 0;
-            state.settings.eurToKgs = parseFloat(settingEur.value) || 0;
-            state.settings.usdToKgs = parseFloat(settingUsd.value) || 0;
+            state.settings.eurToKgs = eurToKgs;
+            state.settings.usdToKgs = usdToKgs;
             state.settings.demandDoc = parseFloat(settingDemandDoc.value) || 0;
             state.settings.demandGoods = parseFloat(settingDemandGoods.value) || 0;
             state.settings.dtp = parseFloat(settingDtp.value) || 0; // Сохраняем новое значение
